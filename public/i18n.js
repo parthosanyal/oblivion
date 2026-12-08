@@ -11,7 +11,9 @@
 
   const get = () => { try { return localStorage.getItem('jk_lang'); } catch (e) { return null; } };
   const put = v => { try { localStorage.setItem('jk_lang', v); } catch (e) { /* ignore */ } };
+  const staticLang = () => { const d = document.documentElement.getAttribute('data-lp'); const L = window.LANG_PAGES; if (d && L) for (const k in L.dirs) if (L.dirs[k] === d) return k; return null; };
   const detect = () => {
+    const sl = staticLang(); if (sl) return sl;
     const s = get(); if (s && IDX[s] !== undefined) return s;
     const l = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
     for (const x of l) { const p = String(x).toLowerCase().slice(0, 2); if (IDX[p] !== undefined && p !== 'en') return p; if (p === 'en') return 'en'; }
@@ -92,7 +94,18 @@
     const nav = document.querySelector('.topnav'); if (!nav || document.getElementById('langSel')) return;
     const sel = document.createElement('select'); sel.id = 'langSel'; sel.setAttribute('data-noi18n', ''); sel.setAttribute('aria-label', 'Language');
     sel.innerHTML = LANGS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('');
-    sel.addEventListener('change', () => setLang(sel.value));
+    sel.addEventListener('change', () => {
+      const L = window.LANG_PAGES, v = sel.value;
+      if (L) {
+        let base = location.pathname.replace(/\/+$/, ''); const m = /^\/(hindi|bengali|odia|tamil)(\/.*)?$/.exec(base);
+        if (m) base = m[2] || ''; const slug = base.replace(/^\//, '');
+        if (L.bases.indexOf(slug) >= 0) {
+          const dir = v === 'en' ? '' : (L.dirs[v] || ''); put(v);
+          location.href = (dir ? '/' + dir : '') + (slug ? (dir ? '/' : '/') + slug : (dir ? '/' : '/')) + location.hash; return;
+        }
+      }
+      setLang(sel.value);
+    });
     nav.appendChild(sel);
   };
 
