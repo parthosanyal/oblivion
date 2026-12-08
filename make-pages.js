@@ -62,8 +62,9 @@ for(const p of pages){
 }
 // learn section
 const learnUrls=require('./make-learn.js')(noToday(home),{SITE,PUB,esc,SVG});
+const langUrls=require('./make-lang.js')(pages,{SITE,PUB});
 // sitemap
 const today=new Date().toISOString().slice(0,10);
 const U=(loc,pr,cf)=>`  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${cf}</changefreq>\n    <priority>${pr}</priority>\n  </url>\n`;
-fs.writeFileSync(path.join(PUB,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+U('/','1.0','weekly')+U('/free-tools','0.9','monthly')+pages.map(p=>U('/'+p.slug,'0.8','monthly')).join('')+learnUrls.map(u=>U(u[0],u[1],'monthly')).join('')+['terms','privacy','contact'].map(x=>U('/'+x+'.html','0.3','yearly')).join('')+'</urlset>\n');
+fs.writeFileSync(path.join(PUB,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+U('/','1.0','weekly')+U('/free-tools','0.9','monthly')+pages.map(p=>U('/'+p.slug,'0.8','monthly')).join('')+learnUrls.map(u=>U(u[0],u[1],'monthly')).join('')+langUrls.map(u=>U(u[0],u[1],'monthly')).join('')+['terms','privacy','contact'].map(x=>U('/'+x+'.html','0.3','yearly')).join('')+'</urlset>\n');
 console.log('built',pages.length,'pages + hub');
